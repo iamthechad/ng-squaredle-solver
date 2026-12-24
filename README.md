@@ -1,5 +1,30 @@
 # NgSquaredleSolver
 
+## Continuous integration
+
+Node.js CI runs on pull requests, pushes to main and manual dispatch. To reproduce it locally with nvm, Bash and Python 3, run
+
+```sh
+nvm use
+npm ci
+npm run lint:all
+npm run test:all -- --coverage
+npm run build:prod
+bash tools/test-production.sh
+```
+
+The build fetches Google Fonts. The browser check serves the production files at `http://127.0.0.1:4173/squaredle-solver/`. Successful runs upload `solver-site` and `coverage`. Sonar analysis is paused pending project and coverage configuration repairs.
+
+## Production deployment
+
+Keep the repository variable `AWS_DEPLOY_ENABLED` unset during upgrades. Pushes and pull requests only verify the project.
+
+Before enabling releases, protect the GitHub `production` environment with a main-only branch rule and required review, verify AWS credentials and confirm rollback arrangements. The manual workflow currently uses `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
+
+To release, set the repository variable to `true`, run **Deploy solver to AWS** on main and enter `squaredle-solver`. The workflow runs CI again and publishes that run's tested artifact to `s3://iamthechad.com/squaredle-solver/` without deleting old files. An incorrect confirmation, disabled variable or different branch skips the jobs. Check the publish job and live site before considering a release complete.
+
+## SonarCloud
+
 Application: [![SonarCloud](https://sonarcloud.io/images/project_badges/sonarcloud-orange.svg)](https://sonarcloud.io/summary/new_code?id=megatome_ng-squaredle-solver)
 
 UI Components: [![SonarCloud](https://sonarcloud.io/images/project_badges/sonarcloud-orange.svg)](https://sonarcloud.io/summary/new_code?id=megatome_ng-squaredle-solver-ui)

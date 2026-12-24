@@ -1,13 +1,17 @@
-import { getGreeting } from '../support/app.po';
+describe('Squaredle Solver', () => {
+  it('rejects a malformed board, solves a known puzzle and resets on reload', () => {
+    cy.visit('./');
+    cy.contains('h1', 'Squaredle Solver');
+    cy.get('input').type('abc-def-gh{enter}');
+    cy.contains('Board is not a square');
+    cy.get('.results').should('not.exist');
 
-describe('solver', () => {
-  beforeEach(() => cy.visit('/'));
-
-  it('should display welcome message', () => {
-    // Custom command example, see `../support/commands.ts` file
-    cy.login('my-email@something.com', 'myPassword');
-
-    // Function helper example, see `../support/app.po.ts` file
-    getGreeting().contains('Welcome solver');
+    cy.get('input').clear();
+    cy.get('input').type('ccea-otor-bbsn-leve{enter}');
+    cy.contains('.results h3', '150 words');
+    cy.contains('.results p', /\bstone\b/i);
+    cy.reload();
+    cy.get('input').should('have.value', '');
+    cy.get('.results').should('not.exist');
   });
 });
