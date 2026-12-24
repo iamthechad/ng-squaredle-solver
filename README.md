@@ -2,7 +2,7 @@
 
 ## Continuous integration
 
-Node.js CI runs on pull requests, pushes to main and manual dispatch. To reproduce it locally with nvm, Bash and Python 3, run
+Node.js CI runs on pull requests, pushes to main and manual dispatch. To reproduce it locally with nvm, run
 
 ```sh
 nvm use
@@ -10,10 +10,10 @@ npm ci
 npm run lint:all
 npm run test:all -- --coverage
 npm run build:prod
-bash tools/test-production.sh
+npm run test:production
 ```
 
-The build fetches Google Fonts. The browser check serves the production files at `http://127.0.0.1:4173/squaredle-solver/`. Successful runs upload `solver-site` and `coverage`. Sonar analysis is paused pending project and coverage configuration repairs.
+The build fetches Google Fonts. The browser check serves the production files under `/squaredle-solver/` on an available localhost port. Successful runs upload `solver-site` and `coverage`. Sonar analysis is paused pending project and coverage configuration repairs.
 
 ## Production deployment
 
