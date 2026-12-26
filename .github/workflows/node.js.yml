@@ -41,3 +41,32 @@ jobs:
           name: coverage
           path: coverage/
           if-no-files-found: error
+
+  sonar:
+    needs: verify
+    if: >-
+      vars.SONAR_ENABLED == 'true' && github.workflow == 'Node.js CI' && ((github.ref == 'refs/heads/main' && github.event_name != 'pull_request') ||
+       (github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.actor != 'dependabot[bot]'))
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage
+          path: coverage
+      - name: Check coverage reports
+        run: |
+          for project in apps/solver libs/solver-lib libs/solver-ui; do
+            grep -q "^SF:$project/src/" "coverage/$project/lcov.info"
+          done
+      - name: Analyze workspace
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

@@ -13,7 +13,7 @@ npm run build:prod
 npm run test:production
 ```
 
-The build fetches Google Fonts. The browser check serves the production files under `/squaredle-solver/` on an available localhost port. Successful runs upload `solver-site` and `coverage`. Sonar analysis is paused pending project and coverage configuration repairs.
+The build fetches Google Fonts. The browser check serves the production files under `/squaredle-solver/` on an available localhost port. Successful runs upload `solver-site` and `coverage`.
 
 ## Production deployment
 
@@ -23,13 +23,13 @@ Before enabling releases, protect the GitHub `production` environment with a mai
 
 To release, set the repository variable to `true`, run **Deploy solver to AWS** on main and enter `squaredle-solver`. The workflow runs CI again and publishes that run's tested artifact to `s3://iamthechad.com/squaredle-solver/` without deleting old files. An incorrect confirmation, disabled variable or different branch skips the jobs. Check the publish job and live site before considering a release complete.
 
-## SonarCloud
+## SonarQube Cloud
 
-Application: [![SonarCloud](https://sonarcloud.io/images/project_badges/sonarcloud-orange.svg)](https://sonarcloud.io/summary/new_code?id=megatome_ng-squaredle-solver)
+[![SonarQube Cloud quality gate](https://sonarcloud.io/api/project_badges/measure?project=iamthechad_ng-squaredle-solver&metric=alert_status)](https://sonarcloud.io/dashboard?id=iamthechad_ng-squaredle-solver)
 
-UI Components: [![SonarCloud](https://sonarcloud.io/images/project_badges/sonarcloud-orange.svg)](https://sonarcloud.io/summary/new_code?id=megatome_ng-squaredle-solver-ui)
+The [project dashboard](https://sonarcloud.io/dashboard?id=iamthechad_ng-squaredle-solver) covers the app and both libraries. The Sonar job downloads all three Jest LCOV reports from the verification job. Fork and Dependabot pull requests run verification without a Sonar token.
 
-Library: [![SonarCloud](https://sonarcloud.io/images/project_badges/sonarcloud-orange.svg)](https://sonarcloud.io/summary/new_code?id=megatome_ng-squaredle-solver-lib)
+For CI coverage, turn off Automatic Analysis under Administration → Analysis Method in SonarQube Cloud. Store a token with analysis permission in the GitHub Actions secret `SONAR_TOKEN` and set the repository variable `SONAR_ENABLED` to `true`. Run Node.js CI on main to refresh the baseline and check coverage on the dashboard.
 
 <a href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
 
