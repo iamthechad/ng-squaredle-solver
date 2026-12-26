@@ -29,7 +29,9 @@ To release, set the repository variable to `true`, run **Deploy solver to AWS** 
 
 The [project dashboard](https://sonarcloud.io/dashboard?id=iamthechad_ng-squaredle-solver) covers the app and both libraries. The Sonar job downloads all three Jest LCOV reports from the verification job. Fork and Dependabot pull requests run verification without a Sonar token.
 
-For CI coverage, turn off Automatic Analysis under Administration → Analysis Method in SonarQube Cloud. Store a token with analysis permission in the GitHub Actions secret `SONAR_TOKEN` and set the repository variable `SONAR_ENABLED` to `true`. Run Node.js CI on main to refresh the baseline and check coverage on the dashboard.
+The Sonar job uses [GitHub OIDC](https://github.com/SonarSource/sonarqube-auth-action) to obtain a short-lived token scoped to this project. No stored Sonar token is required.
+
+To configure CI analysis, bind this repository to the project in SonarQube Cloud, turn off Automatic Analysis under Administration → Analysis Method, and enable **Secretless analysis for GitHub Actions** in the organization settings. Set the GitHub repository variable `SONAR_ENABLED` to `true`. Run Node.js CI on main to refresh the baseline and check coverage on the dashboard.
 
 <a href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
 
