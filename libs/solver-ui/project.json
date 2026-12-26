@@ -12,7 +12,8 @@
       "options": {
         "jestConfig": "libs/solver-ui/jest.config.ts",
         "coverageDirectory": "{workspaceRoot}/coverage/{projectRoot}",
-        "coverageReporters": ["lcov", "text"]
+        "coverageReporters": ["lcov", "text"],
+        "tsConfig": "libs/solver-ui/tsconfig.spec.json"
       }
     },
     "lint": {
