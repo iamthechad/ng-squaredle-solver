@@ -1,4 +1,3 @@
-/* eslint-disable */
 module.exports = {
   displayName: 'solver',
   preset: '../../jest.preset.js',
