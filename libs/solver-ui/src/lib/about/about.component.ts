@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -11,7 +11,7 @@ import { AboutDialogComponent } from './dialog/about-dialog.component';
   imports: [MatDialogModule, MatButtonModule, MatIconModule],
 })
 export class AboutComponent {
-  constructor(private readonly dialog: MatDialog) {}
+  private readonly dialog = inject(MatDialog);
 
   public showAbout(): void {
     this.dialog.open(AboutDialogComponent);

@@ -10,15 +10,14 @@
       "executor": "@nx/angular:ng-packagr-lite",
       "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
       "options": {
-        "project": "libs/solver-lib/ng-package.json"
+        "project": "libs/solver-lib/ng-package.json",
+        "tsConfig": "libs/solver-lib/tsconfig.lib.json"
       },
       "configurations": {
         "production": {
           "tsConfig": "libs/solver-lib/tsconfig.lib.prod.json"
         },
-        "development": {
-          "tsConfig": "libs/solver-lib/tsconfig.lib.json"
-        }
+        "development": {}
       },
       "defaultConfiguration": "production"
     },
@@ -28,7 +27,8 @@
       "options": {
         "jestConfig": "libs/solver-lib/jest.config.ts",
         "coverageDirectory": "{workspaceRoot}/coverage/{projectRoot}",
-        "coverageReporters": ["lcov", "text"]
+        "coverageReporters": ["lcov", "text"],
+        "tsConfig": "libs/solver-lib/tsconfig.spec.json"
       }
     },
     "lint": {

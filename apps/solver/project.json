@@ -59,7 +59,8 @@
           "buildTarget": "solver:build:development"
         }
       },
-      "defaultConfiguration": "development"
+      "defaultConfiguration": "development",
+      "continuous": true
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
@@ -76,7 +77,8 @@
       "options": {
         "jestConfig": "apps/solver/jest.config.ts",
         "coverageDirectory": "{workspaceRoot}/coverage/{projectRoot}",
-        "coverageReporters": ["lcov", "text"]
+        "coverageReporters": ["lcov", "text"],
+        "tsConfig": "apps/solver/tsconfig.spec.json"
       }
     }
   }

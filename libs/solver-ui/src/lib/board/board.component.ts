@@ -1,9 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { FormControl, FormGroup, FormsModule, NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
-import { CommonModule } from '@angular/common';
 import { Board, BoardAnswers, WordService } from '@ng-squaredle-solver/solver-lib';
 import { validateBoardInput } from './validate-board-input';
 import { ArrayJoinPipe } from './array-join.pipe';
@@ -12,23 +11,15 @@ import { ArrayJoinPipe } from './array-join.pipe';
   selector: 'mt-board',
   templateUrl: './board.component.html',
   styleUrls: ['./board.component.scss'],
-  imports: [CommonModule, MatFormFieldModule, FormsModule, ReactiveFormsModule, MatInputModule, MatButtonModule, ArrayJoinPipe],
+  imports: [MatFormFieldModule, FormsModule, ReactiveFormsModule, MatInputModule, MatButtonModule, ArrayJoinPipe],
 })
 export class BoardComponent {
-  protected readonly form: FormGroup<{
-    board: FormControl<string>;
-  }>;
+  protected readonly form = inject(NonNullableFormBuilder).group({
+    board: ['', validateBoardInput],
+  });
 
   protected boardAnswers: BoardAnswers | undefined;
-
-  constructor(
-    nonNullableFormBuilder: NonNullableFormBuilder,
-    private readonly wordService: WordService,
-  ) {
-    this.form = nonNullableFormBuilder.group({
-      board: nonNullableFormBuilder.control('', validateBoardInput),
-    });
-  }
+  private readonly wordService = inject(WordService);
 
   protected onSubmit(): void {
     this.form.markAllAsTouched();
