@@ -2,7 +2,7 @@ import nx from '@nx/eslint-plugin';
 import angular from 'angular-eslint';
 import globals from 'globals';
 import prettier from 'eslint-config-prettier/flat';
-import imports from 'eslint-plugin-import';
+import imports from 'eslint-plugin-import-x';
 import rxjs from '@smarttools/eslint-plugin-rxjs';
 import unicorn from 'eslint-plugin-unicorn';
 
