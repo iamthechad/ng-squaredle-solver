@@ -17,11 +17,13 @@ The build fetches Google Fonts. The browser check serves the production files un
 
 ## Production deployment
 
-Keep the repository variable `AWS_DEPLOY_ENABLED` unset during upgrades. Pushes and pull requests only verify the project.
+See [AWS OIDC setup](infra/aws/README.md) for the initial list-only role and temporary provisioning permissions.
 
-Before enabling releases, protect the GitHub `production` environment with a main-only branch rule and required review, verify AWS credentials and confirm rollback arrangements. The manual workflow currently uses `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
+Keep the repository variable `AWS_DEPLOY_ENABLED` unset. Pushes and pull requests only run CI. Both AWS workflows use the protected `production` environment and its `AWS_ROLE_ARN` variable.
 
-To release, set the repository variable to `true`, run **Deploy solver to AWS** on main and enter `squaredle-solver`. The workflow runs CI again and publishes that run's tested artifact to `s3://iamthechad.com/squaredle-solver/` without deleting old files. An incorrect confirmation, disabled variable or different branch skips the jobs. Check the publish job and live site before considering a release complete.
+To check authentication after merging, run **Verify AWS OIDC (read-only)** on main and approve the production review. The workflow checks the assumed role and lists the solver prefix. It cannot publish. See [verification instructions](infra/aws/README.md#4-verify-github-oidc).
+
+The initial role only permits listing. Before releasing, grant scoped upload permission and decide whether to save a backup. To release, set `AWS_DEPLOY_ENABLED` to `true`, run **Deploy solver to AWS** on main and enter `squaredle-solver`. The workflow runs CI again and publishes that run's tested artifact to `s3://iamthechad.com/squaredle-solver/` without deleting old files. An incorrect confirmation, disabled variable or different branch skips the jobs. Check the publish job and live site before considering a release complete.
 
 ## SonarQube Cloud
 

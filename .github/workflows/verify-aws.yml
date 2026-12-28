@@ -1,0 +1,44 @@
+name: Verify AWS OIDC (read-only)
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  verify:
+    name: Verify role and list solver prefix
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    steps:
+      - name: Assume the solver role with a list-only session
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-session-name: verify-${{ github.run_id }}
+          allowed-account-ids: '462115143920'
+          aws-region: us-east-1
+          inline-session-policy: >-
+            {
+              "Version": "2012-10-17",
+              "Statement": [{
+                "Effect": "Allow",
+                "Action": "s3:ListBucket",
+                "Resource": "arn:aws:s3:::iamthechad.com",
+                "Condition": {"StringEquals": {"s3:prefix": "squaredle-solver/"}}
+              }]
+            }
+
+      - name: Confirm the assumed role and bucket access
+        shell: bash
+        run: |
+          caller=$(aws sts get-caller-identity --query Arn --output text)
+          test "$caller" = "arn:aws:sts::462115143920:assumed-role/GitHubActions-SquaredleSolver-Deploy/verify-$GITHUB_RUN_ID"
+          echo "Verified $caller"
+          aws s3api list-objects-v2 --bucket iamthechad.com --expected-bucket-owner 462115143920 \
+            --prefix squaredle-solver/ --max-keys 1 --no-paginate --query KeyCount --output text
+          echo "Verified list access to s3://iamthechad.com/squaredle-solver/"

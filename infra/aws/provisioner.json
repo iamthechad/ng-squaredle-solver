@@ -1,0 +1,42 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "iam:CreateOpenIDConnectProvider",
+      "Resource": "arn:aws:iam::462115143920:oidc-provider/token.actions.githubusercontent.com",
+      "Condition": {
+        "DateLessThan": {
+          "aws:CurrentTime": "2000-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "Effect": "Allow",
+      "Action": "iam:CreateRole",
+      "Resource": "arn:aws:iam::462115143920:role/GitHubActions-SquaredleSolver-Deploy",
+      "Condition": {
+        "ArnEquals": {
+          "iam:PermissionsBoundary": "arn:aws:iam::462115143920:policy/SquaredleSolverDeployment"
+        },
+        "DateLessThan": {
+          "aws:CurrentTime": "2000-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "Effect": "Allow",
+      "Action": "iam:AttachRolePolicy",
+      "Resource": "arn:aws:iam::462115143920:role/GitHubActions-SquaredleSolver-Deploy",
+      "Condition": {
+        "ArnEquals": {
+          "iam:PolicyARN": "arn:aws:iam::462115143920:policy/SquaredleSolverDeployment",
+          "iam:PermissionsBoundary": "arn:aws:iam::462115143920:policy/SquaredleSolverDeployment"
+        },
+        "DateLessThan": {
+          "aws:CurrentTime": "2000-01-01T00:00:00Z"
+        }
+      }
+    }
+  ]
+}

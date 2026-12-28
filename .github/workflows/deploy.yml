@@ -16,10 +16,17 @@ concurrency: solver-production
 jobs:
   verify:
     if: github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ENABLED == 'true' && inputs.confirm == 'squaredle-solver'
+    # The reusable workflow declares OIDC for Sonar. Its build job stays read-only.
+    permissions:
+      contents: read
+      id-token: write
     uses: ./.github/workflows/node.js.yml
 
   publish:
     needs: verify
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 10
@@ -31,7 +38,8 @@ jobs:
       - run: test -s site/index.html && grep -Fq '<base href="/squaredle-solver/">' site/index.html
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          allowed-account-ids: '462115143920'
+          role-session-name: publish-${{ github.run_id }}
           aws-region: us-east-1
       - run: aws s3 sync site/ s3://iamthechad.com/squaredle-solver/
