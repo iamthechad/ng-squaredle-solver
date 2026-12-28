@@ -10,10 +10,10 @@ npm ci
 npm run lint:all
 npm run test:all -- --coverage
 npm run build:prod
-npm run test:production
+npm run test:production:coverage
 ```
 
-The build fetches Google Fonts. The browser check serves the production files under `/squaredle-solver/` on an available localhost port. Successful runs upload `solver-site` and `coverage`.
+The build fetches Google Fonts. The production tests validate build artifacts and run Cypress under `/squaredle-solver/` on an available localhost port. Use `npm run test:production` to run them without coverage. CI sends the Node coverage report for the production helper and all three Jest reports to SonarQube Cloud. Successful runs upload `solver-site` and `coverage`.
 
 ## Production deployment
 
