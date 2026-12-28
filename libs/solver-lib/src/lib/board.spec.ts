@@ -35,6 +35,10 @@ describe('Board', () => {
     service = TestBed.inject(WordService);
   });
 
+  it.each(['ab-cd', 'abc-def-gh'])('returns no answers for an invalid board %s', value => {
+    expect(new Board(value).buildAnswers(service)).toEqual({ answerCount: 0, wordSizeResults: [] });
+  });
+
   it('groups unique words by ascending length and sorts each group in English alphabetical order', () => {
     const dictionary = new Trie();
     for (const word of ['zest', 'least', 'élan', 'leans', 'east']) {

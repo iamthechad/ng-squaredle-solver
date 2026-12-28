@@ -15,7 +15,8 @@
     "test": "nx affected -t test --base=origin/main",
     "test:all": "nx run-many -t test",
     "test:ci": "nx affected -t test --parallel",
-    "test:production": "node tools/test-production.mjs"
+    "test:production": "node --test tools/production-site.spec.mjs",
+    "test:production:coverage": "node --test --experimental-test-coverage --test-coverage-include='**/tools/production-site.mjs' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/production.lcov tools/production-site.spec.mjs"
   },
   "private": true,
   "dependencies": {
