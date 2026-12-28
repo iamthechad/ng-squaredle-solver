@@ -25,7 +25,11 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
+      - name: Install and verify the Cypress binary
+        run: |
+          ./node_modules/.bin/cypress install
+          ./node_modules/.bin/cypress verify
       - run: npm run lint:all
       - run: npm run test:all -- --coverage
       - run: npm run build:prod
