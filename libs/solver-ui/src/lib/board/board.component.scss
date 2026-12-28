@@ -1,7 +1,12 @@
 :host {
   form {
+    label {
+      display: block;
+      margin-bottom: 0.5em;
+    }
+
     mat-form-field {
-      width: 35ch;
+      width: min(35ch, 100%);
 
       input {
         text-transform: lowercase;
@@ -15,7 +20,7 @@
 
   .results {
     p {
-      word-break: break-word;
+      overflow-wrap: anywhere;
     }
   }
 }
