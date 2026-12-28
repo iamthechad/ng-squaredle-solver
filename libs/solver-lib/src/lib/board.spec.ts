@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { WordService } from './word.service';
 import { Board } from './board';
 import { BoardAnswers } from './board-answers';
+import { Trie } from './trie';
 
 interface ExpectedWordResults {
   totaWords: number;
@@ -16,13 +17,13 @@ function verifyBoardAnswers(answers: BoardAnswers, expected: ExpectedWordResults
   const wordAnswers = answers.wordSizeResults;
   const expectedWordSizeResults = expected.wordSizeResults;
 
-  expect(wordAnswers.length).toEqual(expectedWordSizeResults.length);
+  expect(wordAnswers).toHaveLength(expectedWordSizeResults.length);
 
   wordAnswers.forEach((result, index) => {
     const expectedResult = expectedWordSizeResults[index];
 
     expect(result.wordLength).toEqual(expectedResult[0]);
-    expect(result.words.length).toEqual(expectedResult[1]);
+    expect(result.words).toHaveLength(expectedResult[1]);
   });
 }
 
@@ -32,6 +33,23 @@ describe('Board', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({});
     service = TestBed.inject(WordService);
+  });
+
+  it('groups unique words by ascending length and sorts each group in English alphabetical order', () => {
+    const dictionary = new Trie();
+    for (const word of ['zest', 'least', 'élan', 'leans', 'east']) {
+      dictionary.addWord(word);
+    }
+
+    const answers = new Board('least-élans-zesty-easts-easts').buildAnswers(dictionary);
+
+    expect(answers).toEqual({
+      answerCount: 5,
+      wordSizeResults: [
+        { wordLength: 4, words: ['east', 'élan', 'zest'] },
+        { wordLength: 5, words: ['leans', 'least'] },
+      ],
+    });
   });
 
   it('should solve a 4x4 board', () => {
