@@ -4,14 +4,16 @@ cd "$(dirname "$0")"
 
 fail() { echo "$*" >&2; exit 1; }
 mode=${1:---check}
+expected_policy=solver-list.json
 case "$mode" in
   --temporary-policy)
     # Generate just before pasting into IAM. Expiration is independent of CLI session length.
     jq --arg end "$(jq -nr 'now + 3600 | todateiso8601')" \
       '.Statement[].Condition.DateLessThan["aws:CurrentTime"] = $end' provisioner.json
     exit ;;
+  --check-release) expected_policy=solver-release.json ;;
   --check|--apply) ;;
-  *) fail 'Use --check (default), --temporary-policy or --apply.' ;;
+  *) fail 'Use --check (default), --check-release, --temporary-policy or --apply.' ;;
 esac
 
 account=462115143920
@@ -41,7 +43,7 @@ managed=$(lookup get-policy --policy-arn "$policy")
 if [[ -n "$managed" ]]; then
   version=$(jq -er .Policy.DefaultVersionId <<< "$managed")
   cli iam get-policy-version --policy-arn "$policy" --version-id "$version" |
-    jq -e --slurpfile expected solver-list.json '.PolicyVersion.Document == $expected[0]' >/dev/null ||
+    jq -e --slurpfile expected "$expected_policy" '.PolicyVersion.Document == $expected[0]' >/dev/null ||
     fail 'Unexpected policy document. Review the managed policy before continuing.'
 else
   echo "Administrator must create $policy"

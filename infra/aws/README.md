@@ -56,6 +56,28 @@ After merging to main, open **Actions → Verify AWS OIDC (read-only) → Run wo
 
 Confirm the job ran and printed both the expected assumed role and the successful prefix check. A skipped job does not verify OIDC. The workflow requests an STS session restricted to listing the exact solver prefix even if the role gains upload permissions later. It does not download an artifact or run the publish workflow.
 
-A later release can invalidate `/squaredle-solver/*` as needed. A backup is optional for this personal site.
+## 5. Prepare for publishing
+
+Keep `AWS_DEPLOY_ENABLED` unset. After the release workflow changes reach main, use an IAM administrator to edit **Policies → SquaredleSolverDeployment → Edit → JSON**. Replace the document with [solver-release.json](solver-release.json), saving it as the default version. On macOS copy it from the repository root with
+
+```sh
+pbcopy < infra/aws/solver-release.json
+```
+
+The policy serves as both the grant and permissions boundary. It adds uploads only under `squaredle-solver/` and invalidations on the shared distribution. IAM scopes invalidations to the distribution. The publish script restricts the path to `/squaredle-solver/*`. There is no delete grant. Keep the previous list-only policy version to revert permissions. No new permissions are needed for the local user.
+
+Use `bash infra/aws/setup.sh --check-release` to verify the new version. The original `--check` and `--apply` expect the list-only version.
+
+Run **Actions → Verify AWS staging write** on main and approve the production review. The session can only write the public text marker `squaredle-solver/_staging/oidc-check.txt`. Each run replaces the same marker. It cannot upload site files or invalidate CloudFront. Compare its contents with the run ID using the local read-only profile.
+
+```sh
+aws --profile squaredle --region us-east-1 s3 cp s3://iamthechad.com/squaredle-solver/_staging/oidc-check.txt -
+```
+
+## 6. Release behavior
+
+CI previews the commands offline with `node infra/aws/publish.mjs dist/apps/solver --plan`. Review this output before approving a release. A backup is optional for this personal site. Follow the [manual release instructions](../../README.md#production-deployment) only when ready to publish.
+
+The publish job validates the downloaded artifact and replaces files in order, retaining previous bundles for cached clients. Hashed JS and CSS are immutable for a year. Other files require revalidation. The worker, index and Angular service worker manifest go last. Upload failures stop the run but do not undo earlier writes. A successful upload requests an invalidation. Check that it completes and test fresh and returning clients.
 
 See [AWS GitHub claim keys](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_iam-condition-keys.html#condition-keys-wif) and [IAM permissions boundaries](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html).
