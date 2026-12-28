@@ -7,7 +7,6 @@ import { AboutDialogComponent } from './dialog/about-dialog.component';
 @Component({
   selector: 'mt-about',
   templateUrl: './about.component.html',
-  styleUrls: ['./about.component.scss'],
   imports: [MatDialogModule, MatButtonModule, MatIconModule],
 })
 export class AboutComponent {
