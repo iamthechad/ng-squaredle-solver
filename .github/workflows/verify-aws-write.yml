@@ -1,0 +1,40 @@
+name: Verify AWS staging write
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    steps:
+      - name: Restrict the session to one staging object
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-session-name: staging-${{ github.run_id }}
+          allowed-account-ids: '462115143920'
+          aws-region: us-east-1
+          inline-session-policy: >-
+            {
+              "Version": "2012-10-17",
+              "Statement": [{
+                "Effect": "Allow",
+                "Action": "s3:PutObject",
+                "Resource": "arn:aws:s3:::iamthechad.com/squaredle-solver/_staging/oidc-check.txt"
+              }]
+            }
+
+
+      - name: Write a public test marker
+        run: |
+          printf 'Solver staging check %s\n' "$GITHUB_RUN_ID" > marker.txt
+          aws s3api put-object --bucket iamthechad.com --expected-bucket-owner 462115143920 \
+            --key squaredle-solver/_staging/oidc-check.txt --body marker.txt \
+            --content-type text/plain --cache-control no-store
