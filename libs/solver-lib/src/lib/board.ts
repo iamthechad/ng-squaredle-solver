@@ -110,7 +110,9 @@ export class Board {
     const wordAnswers = [...answerMap.values()];
     wordAnswers.sort((a, b) => a.wordLength - b.wordLength);
 
-    wordAnswers.forEach(answerSet => answerSet.words.sort());
+    for (const { words } of wordAnswers) {
+      words.sort((a, b) => a.localeCompare(b, 'en'));
+    }
 
     return {
       answerCount: answers.size,
