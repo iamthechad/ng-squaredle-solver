@@ -5,19 +5,6 @@
   "sourceRoot": "libs/solver-ui/src",
   "prefix": "ng-squaredle-solver",
   "tags": ["scope:solver-ui"],
-  "targets": {
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "libs/solver-ui/jest.config.ts",
-        "coverageDirectory": "{workspaceRoot}/coverage/{projectRoot}",
-        "coverageReporters": ["lcov", "text"],
-        "tsConfig": "libs/solver-ui/tsconfig.spec.json"
-      }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    }
-  }
+  "// targets": "to see all targets run: nx show project solver-ui --web",
+  "targets": {}
 }
